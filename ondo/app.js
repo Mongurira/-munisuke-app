@@ -204,6 +204,10 @@
   });
 
   /* ---------- 起動 ---------- */
+  // パソコン等に「アプリとしてインストール」できるようにする
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+  }
   load();
   setInterval(load, RELOAD_MS);
   setInterval(render, 30 * 1000);      // 「◯分前」を更新

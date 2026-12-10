@@ -3,6 +3,7 @@
   "short_name": "ムニスケ温湿度計",
   "description": "ムニスケが温度と湿度を教えてくれる温湿度計",
   "lang": "ja",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
