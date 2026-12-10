@@ -1,0 +1,355 @@
+:root {
+  --text: #f7f7fa;
+  --muted: rgba(247, 247, 250, 0.72);
+  --card: rgba(255, 255, 255, 0.12);
+  --bg1: #1d3550;
+  --bg2: #16263a;
+  --accent: #ffd36b;
+  --gap: clamp(12px, 2vmin, 24px);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Segoe UI", sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+body {
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 100%, var(--bg1), var(--bg2));
+  background-color: var(--bg2);
+  transition: background-color 1s;
+}
+
+/* 状態ごとの背景色 */
+body.mood-cold  { --bg1: #3d6c9e; --bg2: #1b2f4d; --accent: #bfe3ff; }
+body.mood-hot   { --bg1: #d9663a; --bg2: #6b2318; --accent: #ffe08a; }
+body.mood-dry   { --bg1: #b8925a; --bg2: #5a4126; --accent: #ffe7b0; }
+body.mood-calm  { --bg1: #3f8f7a; --bg2: #1b3d3a; --accent: #c9f5d9; }
+body.mood-happy { --bg1: #3a8fd0; --bg2: #193b6b; --accent: #a8f0ff; }
+
+.app {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas: "readings" "stage" "updated";
+  gap: var(--gap);
+  padding:
+    max(20px, env(safe-area-inset-top))
+    max(20px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ---------- 温度・湿度 ---------- */
+.readings {
+  grid-area: readings;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+}
+
+.reading {
+  background: var(--card);
+  border-radius: 28px;
+  padding: clamp(12px, 2.4vmin, 28px) clamp(16px, 3vmin, 36px);
+  text-align: center;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.label {
+  font-size: clamp(18px, 3vmin, 32px);
+  color: var(--muted);
+  letter-spacing: 0.2em;
+}
+
+.value {
+  font-size: clamp(64px, 15vmin, 190px);
+  font-weight: 300;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.value .unit {
+  font-size: 0.38em;
+  margin-left: 0.08em;
+  color: var(--muted);
+}
+
+.hint {
+  font-size: clamp(15px, 2.4vmin, 26px);
+  color: var(--accent);
+  min-height: 1.3em;
+}
+
+/* ---------- ムニスケ ---------- */
+.stage {
+  grid-area: stage;
+  position: relative;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.chara {
+  position: relative;
+  height: min(100%, 72vmin);
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  flex: 0 1 auto;
+}
+
+.mover, .waver {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 92%;
+}
+
+.chara img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.3));
+  transition: filter 1s;
+}
+
+.shadow {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 2%;
+  height: 6%;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.22);
+  filter: blur(6px);
+  z-index: -1;
+}
+
+/* 吹き出し */
+.bubble {
+  position: relative;
+  z-index: 2;
+  max-width: 90%;
+  margin-bottom: clamp(4px, 1vmin, 12px);
+  padding: 0.5em 1.1em;
+  background: #fff;
+  color: #3a2a1a;
+  border-radius: 1.2em;
+  font-size: clamp(20px, 3.6vmin, 40px);
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+  animation: bubble-pop 0.4s ease;
+}
+
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -0.55em;
+  margin-left: -0.5em;
+  border: 0.55em solid transparent;
+  border-top-color: #fff;
+  border-bottom: 0;
+}
+
+.bubble.pop { animation: bubble-pop 0.4s ease; }
+
+@keyframes bubble-pop {
+  0% { transform: scale(0.7); opacity: 0; }
+  70% { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* 手を振るときの線(画像の上げている手のあたり) */
+.wave-lines {
+  position: absolute;
+  left: 0;
+  top: 22%;
+  width: 14%;
+  height: 22%;
+  opacity: 0;
+}
+.wave-lines i {
+  position: absolute;
+  border: 0.5vmin solid #ff9a1f;
+  border-color: transparent transparent transparent #ff9a1f;
+  border-radius: 50%;
+}
+.wave-lines i:nth-child(1) { inset: 20% 10% 20% 30%; }
+.wave-lines i:nth-child(2) { inset: 0 30% 0 0; }
+
+/* ===== 状態ごとの動き ===== */
+
+/* 湿度40%未満: カラカラでジタバタ */
+.mood-dry .mover { animation: jitabata 0.55s ease-in-out infinite; }
+.mood-dry .chara img { filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.3)) saturate(0.7) sepia(0.25); }
+@keyframes jitabata {
+  0%   { transform: translateY(0) rotate(0); }
+  20%  { transform: translateY(-4%) rotate(-9deg); }
+  40%  { transform: translateY(0) rotate(0) scaleY(0.95); }
+  60%  { transform: translateY(-4%) rotate(9deg); }
+  80%  { transform: translateY(0) rotate(0) scaleY(0.95); }
+  100% { transform: translateY(0) rotate(0); }
+}
+
+/* 湿度40〜60%: のんびりゆらゆら */
+.mood-calm .mover { animation: yurayura 4s ease-in-out infinite; }
+@keyframes yurayura {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50%      { transform: rotate(4deg) translateY(-1.5%); }
+}
+/* たまに手を振る(JS で .waving を付ける) */
+.mood-calm .chara.waving .waver { animation: furifuri 1.6s ease-in-out; }
+.mood-calm .chara.waving .wave-lines { animation: lines 0.4s ease-in-out 4; }
+@keyframes furifuri {
+  0%, 100% { transform: rotate(0); }
+  12% { transform: rotate(-7deg) translateY(-2%); }
+  25% { transform: rotate(3deg); }
+  37% { transform: rotate(-7deg) translateY(-2%); }
+  50% { transform: rotate(3deg); }
+  62% { transform: rotate(-7deg) translateY(-2%); }
+  75% { transform: rotate(3deg); }
+}
+@keyframes lines {
+  0%, 100% { opacity: 0; transform: translateX(10%); }
+  50% { opacity: 1; transform: translateX(-10%); }
+}
+
+/* 湿度60%超え: ご機嫌ダンス */
+.mood-happy .mover { animation: dance 1.2s ease-in-out infinite; }
+@keyframes dance {
+  0%   { transform: translateY(0) rotate(0) scale(1, 1); }
+  12%  { transform: translateY(0) rotate(0) scale(1.06, 0.92); }
+  25%  { transform: translateY(-10%) rotate(-10deg) scale(0.97, 1.04); }
+  40%  { transform: translateY(0) rotate(0) scale(1.06, 0.92); }
+  50%  { transform: translateY(0) rotate(0) scale(1, 1); }
+  62%  { transform: translateY(0) rotate(0) scale(1.06, 0.92); }
+  75%  { transform: translateY(-10%) rotate(10deg) scale(0.97, 1.04); }
+  90%  { transform: translateY(0) rotate(0) scale(1.06, 0.92); }
+  100% { transform: translateY(0) rotate(0) scale(1, 1); }
+}
+
+/* 18℃未満: ブルブル震える */
+.mood-cold .mover { animation: buruburu 0.12s linear infinite; }
+.mood-cold .waver { animation: shrink 3s ease-in-out infinite; }
+.mood-cold .chara img { filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.3)) hue-rotate(-12deg) saturate(0.75) brightness(1.05); }
+@keyframes buruburu {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-1.4%) rotate(-0.8deg); }
+  75% { transform: translateX(1.4%) rotate(0.8deg); }
+}
+@keyframes shrink {
+  0%, 100% { transform: scale(0.96, 0.94); }
+  50% { transform: scale(0.94, 0.92); }
+}
+
+/* 28℃超え: 暑そうにバテる */
+.mood-hot .mover { animation: bate 3.2s ease-in-out infinite; }
+.mood-hot .chara img { filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.3)) saturate(1.15) sepia(0.15) hue-rotate(-8deg); }
+@keyframes bate {
+  0%, 100% { transform: scale(1.08, 0.86) rotate(-3deg) translateY(2%); }
+  50%      { transform: scale(1.12, 0.82) rotate(3deg) translateY(3%); }
+}
+
+/* 読み込み中・エラー */
+.mood-loading .mover, .mood-error .mover { animation: yurayura 5s ease-in-out infinite; }
+.mood-error .chara img { filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.3)) grayscale(0.6); }
+
+/* ---------- 演出(雪・汗・音符など) ---------- */
+.effects {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.fx {
+  position: absolute;
+  font-size: clamp(22px, 4vmin, 48px);
+  line-height: 1;
+  will-change: transform, opacity;
+}
+.fx.fall  { animation: fall var(--dur, 6s) linear forwards; }
+.fx.rise  { animation: rise var(--dur, 3s) ease-out forwards; }
+.fx.fling { animation: fling var(--dur, 1.2s) ease-out forwards; }
+.fx.puff  { animation: puff var(--dur, 1s) ease-out forwards; }
+
+@keyframes fall {
+  0%   { transform: translate(0, -10vh) rotate(0); opacity: 0; }
+  10%  { opacity: 1; }
+  100% { transform: translate(var(--dx, 0), 80vh) rotate(240deg); opacity: 0.2; }
+}
+@keyframes rise {
+  0%   { transform: translate(0, 0) scale(0.6); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { transform: translate(var(--dx, 0), -40vmin) scale(1.1); opacity: 0; }
+}
+@keyframes fling {
+  0%   { transform: translate(0, 0) scale(0.5); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { transform: translate(var(--dx, 0), var(--dy, 10vmin)) scale(1); opacity: 0; }
+}
+@keyframes puff {
+  0%   { transform: translate(0, 0) scale(0.4); opacity: 0.9; }
+  100% { transform: translate(var(--dx, 0), -3vmin) scale(1.4); opacity: 0; }
+}
+
+/* ---------- 最終更新 ---------- */
+.updated {
+  grid-area: updated;
+  text-align: center;
+  color: var(--muted);
+  font-size: clamp(14px, 2.2vmin, 22px);
+  font-variant-numeric: tabular-nums;
+}
+
+.stale {
+  margin-left: 0.8em;
+  padding: 0.1em 0.7em;
+  border-radius: 999px;
+  background: rgba(255, 90, 90, 0.85);
+  color: #fff;
+}
+
+/* 横向き(iPad 横置き): 左に数値、右にムニスケ */
+@media (orientation: landscape) {
+  .app {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-rows: 1fr auto;
+    grid-template-areas: "readings stage" "updated updated";
+  }
+  .readings {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+  .reading {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .value { font-size: clamp(64px, 17vmin, 200px); }
+  .chara { height: min(100%, 64vmin); }
+}
+

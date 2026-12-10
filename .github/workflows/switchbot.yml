@@ -1,0 +1,44 @@
+name: ムニスケ温湿度計 データ取得
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'   # 10分ごと(GitHub の混雑で数分遅れることがあります)
+  workflow_dispatch:          # Actions 画面から手動実行もできる
+
+permissions:
+  contents: write
+
+concurrency:
+  group: switchbot-fetch
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: SwitchBot から温湿度を取得
+        env:
+          SWITCHBOT_TOKEN: ${{ secrets.SWITCHBOT_TOKEN }}
+          SWITCHBOT_SECRET: ${{ secrets.SWITCHBOT_SECRET }}
+        run: python3 tools/fetch_switchbot.py ondo/data.json
+
+      - name: main にコミット
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ondo/data.json
+          if git diff --cached --quiet; then
+            echo "変更なし"
+            exit 0
+          fi
+          git commit -q -m "温湿度データを更新"
+          for i in 1 2 3; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            sleep $((i * 5))
+          done
+          exit 1

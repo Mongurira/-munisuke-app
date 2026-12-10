@@ -36,3 +36,37 @@ iPad / iPhone のホーム画面に追加すると、アプリのように全画
 | `sw.js` | オフライン用キャッシュ(ファイルを更新したら `CACHE` の番号を上げる) |
 | `icons/` | アイコン画像 |
 | `tools/make_icons.py` | アイコンを作り直すスクリプト(`python3 tools/make_icons.py`、Pillow が必要) |
+
+---
+
+# ムニスケ温湿度計(`ondo/`)
+
+SwitchBot 温湿度計プラスの温度・湿度を表示し、状態によってムニスケの動きとセリフが変わるページです。
+`https://<ユーザー名>.github.io/-munisuke-app/ondo/` で開けます。iPad の Safari で開いて「ホーム画面に追加」すると全画面で使えます(電卓とは別のアイコンになります)。
+
+| 状態 | ムニスケ |
+| --- | --- |
+| 18℃未満 | ブルブル震える |
+| 28℃超え | 暑そうにバテる |
+| 湿度40%未満 | カラカラでジタバタ「お水ちょうだい〜」 |
+| 湿度40〜60% | のんびりゆらゆら、たまに手を振る |
+| 湿度60%超え | ご機嫌でダンス |
+
+温度がつらいとき(18℃未満・28℃超え)は温度の動きを優先し、セリフで湿度のことも言います。
+動きの確認は `ondo/?t=15&h=50` のように温度・湿度を URL に付けると、その値で表示できます。
+
+## データの取得
+
+- `.github/workflows/switchbot.yml` が 10 分ごと(GitHub の混雑で遅れることあり)に `tools/fetch_switchbot.py` を実行し、
+  SwitchBot API v1.1 のデバイス一覧から温湿度計プラス(MeterPlus)を自動で探して温度・湿度を取得します
+- 保存するのは `ondo/data.json` の温度・湿度・取得時刻だけで、main にコミットされます
+- 認証はリポジトリのシークレット `SWITCHBOT_TOKEN` / `SWITCHBOT_SECRET` を使います。トークン・シークレット・デバイスID はログやファイルに出しません
+- Actions 画面の「ムニスケ温湿度計 データ取得」→「Run workflow」で手動実行もできます
+
+| ファイル | 内容 |
+| --- | --- |
+| `ondo/index.html` / `style.css` / `app.js` | 温湿度計の画面・見た目・動き |
+| `ondo/manifest.webmanifest` / `ondo/icons/` | ホーム画面用アプリ情報とアイコン |
+| `ondo/data.json` | 取得した温度・湿度(自動で更新) |
+| `tools/fetch_switchbot.py` | SwitchBot から値を取得するスクリプト |
+| `tools/make_ondo_icons.py` | 温湿度計のアイコンを作り直すスクリプト |
