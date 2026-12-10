@@ -62,11 +62,12 @@ SwitchBot 温湿度計プラスの温度・湿度を表示し、状態によっ�
 - 保存するのは `ondo/data.json` の温度・湿度・取得時刻だけで、main にコミットされます
 - 認証はリポジトリのシークレット `SWITCHBOT_TOKEN` / `SWITCHBOT_SECRET` を使います。トークン・シークレット・デバイスID はログやファイルに出しません
 - Actions 画面の「ムニスケ温湿度計 データ取得」→「Run workflow」で手動実行もできます
-- GitHub の定期実行(schedule)がこのリポジトリでは動かなかったため、**外部の定期実行サービス(cron-job.org)から10分ごとに起動**しています
-  - 外部サービスに預けるのは「このリポジトリの Actions を起動する権限だけ」の GitHub トークン(fine-grained、Actions: Read and write のみ)です
-  - SwitchBot のトークン・シークレットは GitHub のシークレットの中だけで使い、外部サービスには渡しません
-  - 何度も起動されても、前回の取得から4分以内なら SwitchBot には問い合わせません(API の使いすぎ防止)
-  - トークンには有効期限があります。期限が切れると更新が止まるので、作り直して cron-job.org の設定を差し替えてください
+- GitHub の定期実行(schedule)は動かない・遅れることがあるため、**Cloudflare Workers の Cron Triggers(10分ごと)から起動**しています(schedule も予備として残しています)
+  - Worker のコードは `cloudflare/worker.js`。GitHub API の workflow_dispatch を呼ぶだけで、URL にアクセスされても 404 を返します
+  - Worker の暗号化シークレット `GH_TOKEN` に、fine-grained トークン(対象 -munisuke-app のみ、権限 Actions: Read and write のみ、期限 2027-12-10)を保存しています
+  - SwitchBot のトークン・シークレットは GitHub のシークレットの中だけで使い、Cloudflare には渡しません
+  - 何度起動されても、前回の取得から4分以内なら SwitchBot には問い合わせません(API の使いすぎ防止)
+  - トークンの期限が切れると更新が止まります。GitHub で「Regenerate token」して、Cloudflare の `GH_TOKEN` を入れ替えてください
 
 | ファイル | 内容 |
 | --- | --- |
