@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>ムニスケ温湿度計</title>
+  <meta name="description" content="ムニスケが温度と湿度を教えてくれる温湿度計">
+  <meta name="theme-color" content="#16263a">
+
+  <!-- iPad / iPhone のホーム画面用(全画面で起動) -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ムニスケ温湿度計">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="mood-loading">
+  <main class="app">
+    <section class="readings" aria-label="現在の温度と湿度">
+      <div class="reading temp">
+        <div class="label">温度</div>
+        <div class="value"><span id="temp">--.-</span><span class="unit">℃</span></div>
+        <div class="hint" id="temp-hint">&nbsp;</div>
+      </div>
+      <div class="reading hum">
+        <div class="label">湿度</div>
+        <div class="value"><span id="hum">--</span><span class="unit">%</span></div>
+        <div class="hint" id="hum-hint">&nbsp;</div>
+      </div>
+    </section>
+
+    <section class="stage" aria-label="ムニスケ">
+      <div class="effects" id="effects" aria-hidden="true"></div>
+      <div class="bubble" id="bubble" aria-live="polite">よみこみ中…</div>
+      <div class="chara" id="chara">
+        <div class="mover">
+          <div class="waver">
+            <img src="../images/munisuke.png" alt="ムニスケ" draggable="false">
+            <div class="wave-lines" aria-hidden="true"><i></i><i></i></div>
+          </div>
+        </div>
+        <div class="shadow"></div>
+      </div>
+    </section>
+
+    <footer class="updated">
+      最終更新 <span id="updated">--</span>
+      <span class="stale" id="stale" hidden>データが古いかも</span>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
