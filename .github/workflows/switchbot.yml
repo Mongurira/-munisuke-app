@@ -2,8 +2,8 @@ name: ムニスケ温湿度計 データ取得
 
 on:
   schedule:
-    - cron: '5-59/10 * * * *'   # 10分ごと(混雑しやすい0分ちょうどを避けて 4,14,24…分。GitHub の都合で遅れることがあります)
-  workflow_dispatch:          # Actions 画面から手動実行もできる
+    - cron: '5-59/10 * * * *'   # 予備(GitHub の定期実行は動かないことがあるため、主な起動は外部サービスから)
+  workflow_dispatch:          # 外部の定期実行サービス(10分ごと)や Actions 画面の手動実行から起動
 
 permissions:
   contents: write
@@ -21,13 +21,30 @@ jobs:
         with:
           ref: main
 
+      # 外部から何度も起動されても SwitchBot API を使いすぎないよう、前回から4分以内なら取得しない
+      - name: 前回の取得からの間隔を確認
+        id: gate
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, datetime
+          try:
+              d = json.load(open('ondo/data.json'))
+              t = datetime.datetime.strptime(d['updated_at'], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)
+              age = (datetime.datetime.now(datetime.timezone.utc) - t).total_seconds()
+          except Exception:
+              age = float('inf')
+          print('skip=' + ('true' if age < 240 else 'false'))
+          PY
+
       - name: SwitchBot から温湿度を取得
+        if: steps.gate.outputs.skip != 'true'
         env:
           SWITCHBOT_TOKEN: ${{ secrets.SWITCHBOT_TOKEN }}
           SWITCHBOT_SECRET: ${{ secrets.SWITCHBOT_SECRET }}
         run: python3 tools/fetch_switchbot.py ondo/data.json
 
       - name: main にコミット
+        if: steps.gate.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
