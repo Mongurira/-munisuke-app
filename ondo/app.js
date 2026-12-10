@@ -203,6 +203,50 @@
     speech();
   });
 
+  /* ---------- ウィンドウの大きさを覚える ---------- */
+  // パソコンにアプリとして入れたとき、前回のウィンドウの大きさ・位置で開く
+  // (Edge は自分で覚えてくれるが、Chrome は覚えないことがあるため)
+  const standalone = window.matchMedia('(display-mode: standalone)').matches
+    || window.matchMedia('(display-mode: window-controls-overlay)').matches;
+  const isDesktop = !/iPad|iPhone|Android/i.test(navigator.userAgent) && navigator.maxTouchPoints < 2;
+  if (standalone && isDesktop) {
+    const KEY = 'munisuke-ondo-window';
+    try {
+      const w = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (w && w.width >= 200 && w.height >= 200) {
+        const width = Math.min(w.width, screen.availWidth);
+        const height = Math.min(w.height, screen.availHeight);
+        if (Math.abs(window.outerWidth - width) > 8 || Math.abs(window.outerHeight - height) > 8) {
+          window.resizeTo(width, height);
+        }
+        if (Number.isFinite(w.x) && Number.isFinite(w.y)) window.moveTo(w.x, w.y);
+      }
+    } catch (e) { /* 覚えたサイズが使えなければそのまま */ }
+
+    let saveTimer = 0;
+    const save = () => {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        try {
+          localStorage.setItem(KEY, JSON.stringify({
+            width: window.outerWidth, height: window.outerHeight, x: window.screenX, y: window.screenY,
+          }));
+        } catch (e) { /* 保存できなくても動作には影響なし */ }
+      }, 500);
+    };
+    window.addEventListener('resize', save);
+    setInterval(() => {   // 位置だけ動かしたときも覚える
+      if (!document.hidden) save();
+    }, 5000);
+    window.addEventListener('pagehide', () => {
+      try {
+        localStorage.setItem(KEY, JSON.stringify({
+          width: window.outerWidth, height: window.outerHeight, x: window.screenX, y: window.screenY,
+        }));
+      } catch (e) { /* 何もしない */ }
+    });
+  }
+
   /* ---------- 起動 ---------- */
   // パソコン等に「アプリとしてインストール」できるようにする
   if ('serviceWorker' in navigator) {
