@@ -1,7 +1,7 @@
 // ムニスケ温湿度計: パソコンやスマホに「アプリとしてインストール」できるようにするための仕組み
 // ネットワーク優先で、つながらないときだけ前に表示したものを使う
 // ファイルを更新したら CACHE の番号を上げてください
-const CACHE = 'munisuke-ondo-v2';
+const CACHE = 'munisuke-ondo-v3';
 const FILES = [
   './',
   './index.html',

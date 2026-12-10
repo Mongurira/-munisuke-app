@@ -118,6 +118,7 @@ body.mood-happy { --bg1: #3a8fd0; --bg2: #193b6b; --accent: #a8f0ff; }
 
 .mover, .waver {
   position: absolute;
+  will-change: transform;
   inset: 0;
   transform-origin: 50% 92%;
 }
@@ -129,8 +130,7 @@ body.mood-happy { --bg1: #3a8fd0; --bg2: #193b6b; --accent: #a8f0ff; }
   height: 100%;
   object-fit: contain;
   -webkit-user-drag: none;
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.3));
-  transition: filter 1s;
+  /* 動いている画像に filter を付けると、iPad で長時間表示したときに画像が消えることがあるため付けない */
 }
 
 .shadow {
@@ -203,7 +203,6 @@ body.mood-happy { --bg1: #3a8fd0; --bg2: #193b6b; --accent: #a8f0ff; }
 
 /* 湿度40%未満: カラカラでジタバタ */
 .mood-dry .mover { animation: jitabata 0.55s ease-in-out infinite; }
-.mood-dry .chara img { filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.3)) saturate(0.7) sepia(0.25); }
 @keyframes jitabata {
   0%   { transform: translateY(0) rotate(0); }
   20%  { transform: translateY(-4%) rotate(-9deg); }
@@ -253,7 +252,6 @@ body.mood-happy { --bg1: #3a8fd0; --bg2: #193b6b; --accent: #a8f0ff; }
 /* 18℃未満: ブルブル震える */
 .mood-cold .mover { animation: buruburu 0.12s linear infinite; }
 .mood-cold .waver { animation: shrink 3s ease-in-out infinite; }
-.mood-cold .chara img { filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.3)) hue-rotate(-12deg) saturate(0.75) brightness(1.05); }
 @keyframes buruburu {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-1.4%) rotate(-0.8deg); }
@@ -266,7 +264,6 @@ body.mood-happy { --bg1: #3a8fd0; --bg2: #193b6b; --accent: #a8f0ff; }
 
 /* 28℃超え: 暑そうにバテる */
 .mood-hot .mover { animation: bate 3.2s ease-in-out infinite; }
-.mood-hot .chara img { filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.3)) saturate(1.15) sepia(0.15) hue-rotate(-8deg); }
 @keyframes bate {
   0%, 100% { transform: scale(1.08, 0.86) rotate(-3deg) translateY(2%); }
   50%      { transform: scale(1.12, 0.82) rotate(3deg) translateY(3%); }
@@ -274,7 +271,6 @@ body.mood-happy { --bg1: #3a8fd0; --bg2: #193b6b; --accent: #a8f0ff; }
 
 /* 読み込み中・エラー */
 .mood-loading .mover, .mood-error .mover { animation: yurayura 5s ease-in-out infinite; }
-.mood-error .chara img { filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.3)) grayscale(0.6); }
 
 /* ---------- 演出(雪・汗・音符など) ---------- */
 .effects {

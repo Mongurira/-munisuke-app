@@ -247,6 +247,21 @@
     });
   }
 
+  /* ---------- 長時間つけっぱなし対策 ---------- */
+  // 画像が読めていなければ読み直す
+  const img = chara.querySelector('img');
+  setInterval(() => {
+    if (img.complete && img.naturalWidth === 0) img.src = img.src.split('?')[0] + '?r=' + Date.now();
+  }, 60 * 1000);
+  // 6時間ごとにページごと読み直して、表示の乱れをリセットする
+  const startedAt = Date.now();
+  setInterval(() => {
+    if (Date.now() - startedAt > 6 * 60 * 60 * 1000 && navigator.onLine !== false) location.reload();
+  }, 10 * 60 * 1000);
+  img.addEventListener('error', () => {
+    setTimeout(() => { img.src = img.src.split('?')[0] + '?r=' + Date.now(); }, 30 * 1000);
+  });
+
   /* ---------- 起動 ---------- */
   // パソコン等に「アプリとしてインストール」できるようにする
   if ('serviceWorker' in navigator) {
