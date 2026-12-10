@@ -2,7 +2,7 @@ name: ムニスケ温湿度計 データ取得
 
 on:
   schedule:
-    - cron: '*/10 * * * *'   # 10分ごと(GitHub の混雑で数分遅れることがあります)
+    - cron: '4-59/10 * * * *'   # 10分ごと(混雑しやすい0分ちょうどを避けて 4,14,24…分。GitHub の都合で遅れることがあります)
   workflow_dispatch:          # Actions 画面から手動実行もできる
 
 permissions:
