@@ -29,7 +29,7 @@
   function moodOf(t, h) {
     // 温度がつらいときは温度を優先、そうでなければ湿度で決める
     if (t < 18) return 'cold';
-    if (t > 28) return 'hot';
+    if (t >= 28) return 'hot';
     if (h < 40) return 'dry';
     if (h > 60) return 'happy';
     return 'calm';
@@ -93,7 +93,7 @@
     const { temperature: t, humidity: h } = lastData;
     tempEl.textContent = t.toFixed(1);
     humEl.textContent = String(Math.round(h));
-    tempHint.textContent = t < 18 ? 'さむい' : t > 28 ? 'あつい' : 'ちょうどいい';
+    tempHint.textContent = t < 18 ? 'さむい' : t >= 28 ? 'あつい' : 'ちょうどいい';
     humHint.textContent = h < 40 ? 'カラカラ' : h > 60 ? 'しっとり' : 'ちょうどいい';
 
     const d = new Date(lastData.updated_at);
